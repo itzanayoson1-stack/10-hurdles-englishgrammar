@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { HURDLES, LEVELS } from './data/hurdles'
 import { useProgress } from './hooks/useProgress'
 import { pickQuizzes } from './utils/quizPicker'
+import GrammarBoard from './components/whiteboard/GrammarBoard'
 import Hero from './components/Hero'
 import HurdleMap from './components/HurdleMap'
 import HurdleDetail from './components/HurdleDetail'
@@ -12,6 +13,8 @@ import { hurdleIdFromPath, hurdlePath } from './utils/hurdleRoute'
 import styles from './App.module.css'
 
 export default function App() {
+  const [mapLevel, setMapLevel] = useState(null)
+  const [practice, setPractice] = useState(() => window.location.hash === '#practice')
   const [routeId, setRouteId] = useState(() => hurdleIdFromPath(window.location.pathname))
   const [selection, setSelection] = useState(null)
   const selectedId = selection?.id ?? null
@@ -23,9 +26,16 @@ export default function App() {
   } = useProgress()
 
   useEffect(() => {
-    const onPopState = () => setRouteId(hurdleIdFromPath(window.location.pathname))
-    window.addEventListener('popstate', onPopState)
-    return () => window.removeEventListener('popstate', onPopState)
+    const syncRoute = () => {
+      setRouteId(hurdleIdFromPath(window.location.pathname))
+      setPractice(window.location.hash === '#practice')
+    }
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
+    }
   }, [])
 
   useEffect(() => {
@@ -36,7 +46,8 @@ export default function App() {
     const hurdle = HURDLES.find(h => h.id === routeId && isPublished(h.id))
     if (!level) return
     if (!hurdle || !isUnlocked(routeId)) {
-      window.history.replaceState(null, '', '/')
+      window.history.replaceState(null, '', '/#practice')
+      setPractice(true)
       setRouteId(null)
       return
     }
@@ -44,23 +55,43 @@ export default function App() {
   }, [routeId, level])
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [routeId])
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [routeId, practice])
 
   const baseHurdle = HURDLES.find(h => h.id === selectedId && h.id === routeId && isPublished(h.id) && isUnlocked(h.id)) || null
 
   const drawnQuizzes = selection?.quizzes || []
 
-  // 레벨 미선택 시 레벨 선택 화면만 표시
+  // 첫 화면은 공개 지도. 기존 레벨·진도·잠금은 연습으로 들어갈 때만 사용한다.
+  if (routeId === null && !practice) {
+    return <GrammarBoard
+      initialLevel={mapLevel ?? level}
+      onLevelChange={setMapLevel}
+      onPractice={() => navigate(null)}
+    />
+  }
+
+  function openMap() {
+    window.history.pushState(null, '', '/')
+    setPractice(false)
+    setRouteId(null)
+  }
+
   if (!level) {
-    return <LevelSelector onSelect={setLevel} />
+    return <>
+      <nav className={styles.navigation} aria-label="지도 이동">
+        <button type="button" onClick={openMap}>← A3 전체 맵</button>
+      </nav>
+      <LevelSelector onSelect={setLevel} />
+    </>
   }
 
   const currentLevelLabel = LEVELS.find(lv => lv.id === level)?.label || level
 
   function navigate(id) {
-    const path = id === null ? '/' : hurdlePath(id)
-    if (window.location.pathname !== path) window.history.pushState(null, '', path)
+    const path = id === null ? '/#practice' : hurdlePath(id)
+    if (window.location.pathname + window.location.hash !== path) window.history.pushState(null, '', path)
+    setPractice(id === null)
     setRouteId(id)
   }
 
@@ -101,6 +132,7 @@ export default function App() {
   return (
     <div>
       <div className={styles.levelBar}>
+        <button type="button" onClick={openMap}>← A3 전체 맵</button>
         <span>현재 레벨: <strong>{currentLevelLabel}</strong></span>
         <button
           onClick={handleChangeLevel}
