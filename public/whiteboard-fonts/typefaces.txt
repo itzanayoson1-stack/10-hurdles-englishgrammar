@@ -1,0 +1,1 @@
+MapNotePen is a subset of Nanum Pen Script, MapNoteHand is a subset of Caveat, and MapNoteSans is a subset of Pretendard. All three font subsets are distributed under the SIL Open Font License 1.1. See the accompanying LICENSE files for copyrights and terms.
