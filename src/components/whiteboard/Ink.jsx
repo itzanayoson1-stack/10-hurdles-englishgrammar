@@ -17,11 +17,32 @@ export function Icon({name,size=20,...props}){
  }
  return <Ink width={size} height={size} color="currentColor" {...props}><path d={paths[name]}/></Ink>
 }
-export function Cube({kind,...props}){
- const s=kind==='s', v=kind==='v', blank=!s&&!v
- const tint=s?NOUN:v?GOLD:INK
+// V is the driving part: a wheel (short cylinder). Only the rim turns; the letter stays upright.
+function Wheel(props){
  const stamp=useId().replace(/:/g,'')
- const face=s?'M9 26Q52 24 91 26Q89 65 91 105Q51 107 10 105Q8 63 9 26Z':v?'M9 26Q50 24 91 26Q92 64 90 105L9 105Q8 61 9 26Z':'M9 26L91 26L91 105L10 105L9 26Z'
+ const spokes=Array.from({length:12},(_,i)=>{
+   const a=i*Math.PI/6, r=(q)=>[52+Math.cos(a)*q,64+Math.sin(a)*q].map(n=>n.toFixed(1)).join(' ')
+   return `M${r(35.5)}L${r(43.5)}`
+ }).join('')
+ return <Ink box="0 0 124 117" color={GOLD} w={3.1} {...props}>
+   <defs><pattern id={'tread'+stamp} width="4.8" height="4.8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke={GOLD} strokeWidth="2.7"/></pattern></defs>
+   <path d="M24.4 26.1L45.4 9.1A47 47 0 0 1 100.6 84.9L79.6 101.9" fill="#fff" stroke="none"/>
+   <path d="M24.4 26.1L45.4 9.1A47 47 0 0 1 100.6 84.9L79.6 101.9A47 47 0 0 0 24.4 26.1Z" fill={'url(#tread'+stamp+')'}/>
+   <circle className="th-face" cx="52" cy="64" r="47" fill="#fff"/>
+   <path d="M9 52Q14 24 42 19M96 78Q88 103 62 109" strokeWidth="1.2"/>
+   <circle cx="52" cy="64" r="32" strokeWidth="2.2" fill="#fff"/>
+   <g className="th-spin"><path d={spokes} strokeWidth="3.4"/></g>
+   <path fill={INK} stroke="none" transform="translate(-1 0)" d="M28 47C26 39 36 39 38 44C40 51 44 67 47 78C52 69 61 50 70 42C76 37 81 42 76 48C65 61 57 81 51 88C48 92 42 92 40 87Q35 69 28 47Z"/>
+ </Ink>
+}
+export function Cube({kind,...props}){
+ if(kind==='v')return <Wheel {...props}/>
+ return <Basket kind={kind} {...props}/>
+}
+function Basket({kind,raised,...props}){
+ const s=kind==="s",tint=s?NOUN:INK,blank=!s
+ const stamp=useId().replace(/:/g,'')
+ const face=s?'M9 26Q52 24 91 26Q89 65 91 105Q51 107 10 105Q8 63 9 26Z':'M9 26L91 26L91 105L10 105L9 26Z'
  return <Ink box="0 0 124 117" color={tint} w={3.1} {...props}>
     {!blank&&<defs><pattern id={'etch'+stamp} width="4.8" height="4.8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V5" stroke={tint} strokeWidth="2.7" /></pattern></defs>}
     <g strokeDasharray={blank?'8 6':undefined} fill="#fff">
@@ -29,13 +50,10 @@ export function Cube({kind,...props}){
       <path d="M91 26L115 6L115 83Q104 94 91 105Z" fill={blank?'white':'url(#etch'+stamp+')'}/>
       <path className="th-face" d={face} />
     </g>
-    {!blank&&<g strokeWidth="1.25">
-      <path d="M6 33Q6 49 7 68M15 108L54 108M40 9L86 9M94 31L94 73M16 24Q36 23 59 24"/>
-      <path d="M31 22L48 9M40 22L57 9M49 22L66 9M58 22L75 9M67 22L84 9M76 22L93 9M85 22L102 9" opacity=".6"/>
-    </g>}
+<g className={"th-lettering"+(raised?" th-raised":"")}>
     {s?<path fill={INK} stroke="none" d="M72 46C69 37 53 37 43 42C32 46 21 59 37 66C47 70 68 70 60 77C54 83 40 86 35 81C33 79 38 74 33 74C28 74 22 85 31 89C43 96 66 89 70 78C76 63 51 64 41 59C32 54 58 43 64 47C66 48 59 53 65 54C68 54 75 49 72 46Z"/>:
-     v?<path fill={INK} stroke="none" d="M26 45C24 37 34 37 36 42C38 49 42 67 45 79C51 69 61 48 71 39C77 34 82 39 77 45C65 59 55 82 49 90C46 94 40 94 38 89Q33 69 26 45Z"/>:
      <path d="M40 44L28 44L27 87L38 87M61 44L73 44L72 87L60 87" strokeWidth="5.4"/>}
+</g>
  </Ink>
 }
 export const Plus = props => <Ink box="0 0 44 44" w={4.4} {...props}><path d="M5 23Q20 22 39 21M23 5Q22 23 21 39"/><path strokeWidth="1" d="M9 25L27 24M25 9L24 22"/></Ink>
@@ -50,21 +68,6 @@ export function Glyph({form,...props}){
    {form==='word'?<circle cx="12" cy="9" r="3.6" fill="currentColor" stroke="none"/>:
     form==='phrase'?<path d="M2 10Q11 9 22 8"/>:
     <path d="M2 15Q5 9 8 3L22 2Q19 9 16 15L2 15Z"/>}
- </Ink>
-}
-export function Orbits({active, ...props}){
- // The same three bezier paths are used on both sides and remain legible at narrow widths.
- const tracks=[
-  ['clause','M169 4C64 2 6 39 6 95C6 149 90 177 171 176C263 176 335 147 334 92C333 38 261 1 158 4Z','M100 8Q125 2 159 2M325 124Q309 153 254 168'],
-  ['phrase','M171 60C102 59 45 74 45 113C45 150 105 168 170 168C243 168 293 147 295 113C296 78 245 58 165 60Z','M195 58Q231 59 258 69M49 133Q60 152 100 162'],
-  ['word','M168 118C122 118 99 127 100 140C101 153 137 160 170 159C212 159 239 151 239 138C239 125 205 117 163 118Z','M101 132Q110 122 139 118M207 158Q230 154 237 146']
- ]
- return <Ink box="0 0 340 180" className="th-tracks" w={1.95} preserveAspectRatio="none" {...props}>
- {tracks.map(([form,main,echo])=><g key={form} data-form={form} data-match={active==='noun'||active===form||undefined}
-    stroke={form==='word'?NOUN:INK}>
-    <path d={main} strokeWidth={form==='word'?2.6:2} fill="#fff" vectorEffect="non-scaling-stroke"/>
-    <path d={echo} strokeWidth="1.1"/>
- </g>)}
  </Ink>
 }
 export const Fork=props=><Ink box="0 0 270 40" preserveAspectRatio="none" w={2} {...props}>
@@ -91,4 +94,24 @@ export const Timeline=props=><Ink box="0 0 300 46" w={2.1} preserveAspectRatio="
 </Ink>
 export const ThreeWay=props=><Ink box="0 0 324 35" w={1.7} preserveAspectRatio="none" {...props}>
  <path d="M162 1Q160 11 92 11Q54 12 54 31M162 1Q165 11 232 11Q270 10 270 31M162 2V31M48 24L54 32L61 24M155 24L162 32L169 24M263 24L270 32L277 24"/>
+</Ink>
+
+export const Ground=props=><Ink box="0 0 150 16" w={1.5} color="#a9adab" {...props}>
+ <path d="M6 7Q70 3 144 6M20 11Q74 8 128 10M42 15Q76 12 104 14"/>
+</Ink>
+// A point, a continuous stroke and a flat ink wash. All three roles share this geometry.
+export function Mark({form,pos,extra=''}) {
+ return <span aria-hidden="true" className={'th-symbol '+extra} data-pos={pos} data-figure={form}>
+  <Ink box="0 0 44 24" color="currentColor" w={2.5}>
+   {form==='word'?<circle cx="22" cy="12" r="7.4" fill="currentColor" stroke="none"/>:
+    form==='phrase'?<path d="M3 12.6Q17 11.5 41 12" strokeWidth="4.5"/>:
+    <path d="M3 21L11 3Q27 2.5 41 3L33 21Q16 20.7 3 21Z" fill="currentColor" fillOpacity=".21"/>}
+  </Ink>
+ </span>
+}
+export const FunnelOutline=()=> <Ink box="0 0 280 194" w="1.85" preserveAspectRatio="none" className="th-glass">
+ <path d="M5 14C4 1 271 -3 275 13C277 29 8 30 5 14Z"/>
+ <path d="M5 14Q15 62 40 114C60 151 87 158 115 167L118 190M275 13Q267 55 238 114C220 150 185 158 165 167L162 190"/>
+ <path d="M11 28Q19 65 36 97M224 129Q214 142 200 146M59 8Q95 5 138 5" strokeWidth="1.1" opacity=".56"/>
+ <path d="M139 163v17m-5-5 5 6 6-6" strokeWidth="1.65"/>
 </Ink>

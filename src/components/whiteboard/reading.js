@@ -60,7 +60,7 @@ export function annotations(row,key) {
  }
  if(h===6&&no<=2)return [adverbs[level][no-1]]
  if((h===6||h===7)&&no===3)return [adv('clause',row.en.slice(row.en.indexOf(',')+1).trim().replace(/\.$/,''),'문장')]
- if(h===7)return [no===1?noun('clause',joins[level]):adj('clause',joinHeads[level])]
+ if(h===7)return [no===1?noun('clause',joins[level]):{...adj('clause',joinHeads[level]),host:'s'}]
  return []
 }
 export function tokenize(row,key) {

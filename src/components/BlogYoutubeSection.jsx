@@ -12,7 +12,7 @@ export default function BlogYoutubeSection() {
   return (
     <section className={styles.wrap} aria-labelledby="featured-heading">
       <div className={styles.heading}>
-        <div><span className={styles.eyebrow}>UK TIGER PICKS</span><h2 id="featured-heading">영상으로 보고, 글로 만나요.</h2></div>
+        <h2 id="featured-heading">UK TIGER PICKS</h2>
         <p>추천 영상 2편 · 블로그 2편</p>
       </div>
       <div className={styles.grid}>
@@ -20,7 +20,7 @@ export default function BlogYoutubeSection() {
           <a key={p.href} href={p.href} target="_blank" rel="noopener noreferrer" className={styles.card} aria-label={p.title + ' — 새 탭에서 열기'}>
             {p.type === 'video' ? (
               <div className={styles.media}>
-                <img src={`https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />
+                {globalThis.location?.protocol !== 'file:' && <img onError={e=>{e.currentTarget.style.display='none'}} src={`https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`} alt="" loading="lazy" width="480" height="360" />}
                 <span className={styles.play} aria-hidden="true">▶</span>
                 <span className={styles.platform}>YOUTUBE</span>
               </div>

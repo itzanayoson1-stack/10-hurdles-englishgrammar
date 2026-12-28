@@ -33,9 +33,11 @@ export default function Hero({ totalCleared, totalAvailable, onStart }) {
       </div>
       <div className={styles.tilePanel} aria-hidden="true">
         <div className={styles.panelTop}><span>UK TIGER</span><span>GRAMMAR / 01—10</span></div>
-        <div className={styles.tileWord}>make<br />it click.</div>
-        <div className={styles.blocks}><span>A</span><span>is</span><span>B.</span></div>
-        <div className={styles.panelBottom}><span>문장이 보이기 시작하는 곳</span><span>↗</span></div>
+        <div className={styles.tileWord}>문장은 딱 두 종류다</div>
+        <div className={styles.formulas}>
+          <div><b>BE 동사</b> ~이다<strong>S = C</strong></div>
+          <div><b>DO 동사</b> ~하다<strong>S → O</strong></div>
+        </div>
       </div>
     </section>
   )

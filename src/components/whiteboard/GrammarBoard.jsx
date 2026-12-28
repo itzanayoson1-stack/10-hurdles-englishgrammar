@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import content from './content.json'
 import {lesson,levels,two} from './lessons'
-import {Icon,Ink,Glyph,Cube,Plus,Arc,Fork,Orbits,Flow,Tail,Engine,Target,Timeline,Book,ThreeWay} from './Ink'
+import {Icon,Ink,Glyph,Cube,Plus,Arc,Fork,Ground,FunnelOutline,Mark,Flow,Tail,Engine,Target,Timeline,Book,ThreeWay} from './Ink'
 import Notes from './Notes'
-import {roles,forms,concepts,hits,inArea} from './map'
+import {roles,forms,concepts,inArea,tiers,adverbs,captions,matches,sceneFor,relativeWords} from './map'
+import {phrases,extraLesson} from './supplements'
+import {useDemo} from './useDemo'
 import './board.css'
 import './compare.css'
 
@@ -12,16 +14,16 @@ const areaLabels=[['s','주어'],['v','동사'],['o','목적어 · 보어']]
 const topicGroups={
   be:['be','c'],action:['do','o'], '9':['be','cAdj'],passive:['be','cAdj'],progressive:['be','cAdj'],complement:['c','be']
 }
-function Filter({value,short=false}){
+function Filter({value}){
   const {preview,pin,toggle,active,node}=useContext(Board)
   const field=forms[value]||roles[value]
   const name=field.name+(field.sign?' ('+field.sign+')':'')
-  return <button type="button" className={'th-filter'+(short?' th-mark':'')} data-pos={roles[value]?value:undefined}
+  return <button type="button" className='th-filter' data-pos={roles[value]?value:undefined}
      title={name} aria-label={name} aria-pressed={!node&&pin===value}
      data-match={active===value||undefined}
      {...preview({filter:value})}
      onClick={e=>toggle(value,e.currentTarget)}>
-    {forms[value]?<Glyph form={value}/>:<i aria-hidden="true"/>}{!short&&field.name}
+    {forms[value]?<Glyph form={value}/>:<i aria-hidden="true"/>}{field.name}
   </button>
 }
 function Key({phone=false}){
@@ -30,11 +32,11 @@ function Key({phone=false}){
    <div role="group" aria-label="형태">{Object.keys(forms).map(k=><Filter value={k} key={k}/>)}</div>
  </div>
 }
-function Pick({k,classes='',children,label,group='',badge=false,place,...attrs}){
-  const {node,choose,preview,panelId,modal,active,links}=useContext(Board)
+function Pick({k,classes='',children,label,group='',place,...attrs}){
+  const {node,choose,preview,panelId,modal,active,links,scene}=useContext(Board)
   const id=String(k), info=concepts[id], key=info?.lesson||id
   const chosen=node?.origin===id && (!place||place===node.place)
-  const focus=hits(active,info), related=links.includes(group), form=badge&&info?.form
+  const focus=matches(active,scene,info,id,place), related=links.includes(group)
   const outer={
     className:'th-pick '+classes+(chosen?' th-picked':'')+(related?' th-related':''),
     'data-pos':info?.pos,'data-form':info?.form,'data-match':focus||undefined,
@@ -46,10 +48,6 @@ function Pick({k,classes='',children,label,group='',badge=false,place,...attrs})
     'aria-expanded':chosen,'aria-controls':node?panelId:undefined,
     'aria-haspopup':modal?'dialog':undefined,'aria-label':label
   }
-  if(form) return <div {...outer}>
-    <button type="button" className="th-topic" {...control}>{children}</button>
-    <Filter value={form} short/>
-  </div>
   return <button type="button" {...outer} {...control}>{children}</button>
 }
 function Head({h,children,classes=''}) {
@@ -77,31 +75,78 @@ function Header({print,onPractice}){
       </select>
     </label>
     {print&&<PrintControl/>}
-    {onPractice&&<button type="button" className="th-training" onClick={onPractice}>허들 연습</button>}
+    {onPractice&&<button type="button" className="th-training" onClick={()=>onPractice(level)}>허들 연습</button>}
   </div>
  </header>
 }
-function Orbit({right=false}){
- const {active}=useContext(Board)
- const place=right?'목적어':'주어'
- return <div className={'th-orbit '+(right?'th-east':'th-west')}>
-   <Orbits active={active}/>
-   {['clause','phrase','word'].map((form,i)=>{
-     const {name,sign,note}=forms[form]
-     const topic=form==='clause'?(right?'nounO':'nounS'):form
-     return <Pick key={topic} k={topic} place={right?'o':'s'} badge
-             label={place+' 자리의 '+name+' ('+sign+')'+(note?' '+note:'')} classes={'th-orb th-orb-'+i}>
-       <span><b>{name}</b> ({sign})</span>{note&&<small>{note}</small>}
-     </Pick>
-   })}
+function Funnel({place}){
+ const {flight,demo,node}=useContext(Board)
+ const formHere=flight(place)
+ const topic=place==='s'?'nounS':'nounO'
+ const placeName=place==='s'?'주어':'목적어'
+ return <div className="th-hopper">
+   <div className="th-funnel" data-moving={formHere}>
+     <FunnelOutline/>
+     {tiers.map(f=><Pick key={f} k={f==='clause'?topic:f} place={place} classes={'th-option th-opt-'+f}
+       label={placeName+' 자리의 '+forms[f].name+' ('+forms[f].sign+')'}>
+         <Mark pos="noun" form={f}/><b>{captions.noun[f]}</b>
+     </Pick>)}
+     <div className="th-extras">
+      <Pick k="infinitive" place={place}>{phrases[0].label}</Pick>, <Pick k="gerund" place={place}>{phrases[1].label}</Pick>
+     </div>
+     {formHere&&<Mark key={formHere} pos="noun" form={formHere} extra="th-flight"/>}
+   </div>
+   <span className="th-scribble">{place==='s'?<>여긴 명사만<br/>들어옴</>:<><b>O(목적어)</b><br/>C(보어)</>}<Tail/></span>
+   {place==='s'&&!node&&<button type="button" title="다시 보기" aria-label="명사 단어 · 명사구 · 명사절 다시 보기" className="th-replay" onClick={demo.replay}>
+     <Ink color="currentColor" w="1.8"><path d="M5 8A8 8 0 1 1 4 15M4 3L4 9L10 9"/></Ink>
+   </button>}
  </div>
 }
-function Chain({small=false}){
- return <div className={'th-chain '+(small?'th-small':'')} role="group" aria-label={(small?'목적어':'주어')+' 자리의 명사와 수식어'}>
-   <Pick k="participle" badge place={small?'o':'s'} classes="th-piece th-a"><b>분사</b>{!small&&<small>형용사 단어</small>}</Pick>
-   <Pick k={small?'object':'4'} classes="th-piece th-n"><b>명사</b></Pick>
-   <Pick k="adjPhrase" badge place={small?'o':'s'} classes="th-piece th-a"><b>{small?'형용사구':<>분사+<wbr/>나머지 말</>}</b>{!small&&<small>형용사구</small>}</Pick>
-   <Pick k="adjClause" badge place={small?'o':'s'} group="adjClause" classes="th-piece th-a"><b>{small?'형용사절':<>who/which/<wbr/>that+절</>}</b>{!small&&<small>형용사절</small>}</Pick>
+function Adj({form,place}){
+ const {scene}=useContext(Board)
+ const [label,sub]=captions.adj[form].split(/(?=\(분사구\)|\(문장)/)
+ const selected=scene?.pos==='adj'&&scene.form===form&&scene.area!=='c'&&
+  (!scene.target||scene.target==='both'||scene.target===place)
+ return <Pick k={{word:'participle',phrase:'adjPhrase',clause:'adjClause'}[form]}
+    place={place} classes={'th-adjective th-adj-'+form} data-selected={selected||undefined}
+    label={captions.adj[form]}>
+    <Mark pos="adj" form={form}/><b>{form==='word'?<>형용사<br/>(분사)<wbr/> 단어</>:<>{label}{sub&&<small>{sub}</small>}</>}</b>
+    {form==='clause'&&<i>{relativeWords}</i>}
+ </Pick>
+}
+function NounSeat({kind}){
+ const {flight,scene}=useContext(Board)
+ const s=kind==='s',f=flight(kind)
+ return <div role="group" className="th-seatrow" aria-label={(s?'주어':'목적어')+' 자리의 명사와 수식어'}>
+   <div className="th-optional"><Adj form="word" place={kind}/></div>
+   <div className="th-seatwrap" data-seated={f} data-target={scene?.target===kind||scene?.target==='both'||undefined}>
+     <Pick k={s?'subject':'object'} group={kind} label={s?'S 주어':'빈칸 · O 목적어와 C 보어'} classes="th-basket">
+       <Cube kind={kind} raised={!!f}/>
+       {f&&<span className="th-landed" key={f}><Mark form={f} pos="noun"/><b>{captions.noun[f]}</b></span>}
+     </Pick>
+     <Pick k={s?'4':'object'} classes="th-seatname">명사</Pick>
+   </div>
+   <div className="th-optional th-after"><Adj form="phrase" place={kind}/><Adj form="clause" place={kind}/></div>
+   {!s&&<i className="th-stop" aria-hidden="true"/>}
+ </div>
+}
+function Adverbs({rim=false}){
+ const {adverbFilter,scene}=useContext(Board)
+ return <div role="group" aria-label={rim?'V 옆 부사':'부사'} className={rim?'th-rim':'th-trio'} data-lit={rim&&adverbFilter||undefined}>
+  {tiers.map((form,i)=><Pick key={form} k={adverbs[i]} place={rim?'v':'lower'} classes="th-adverb"
+    data-selected={scene?.pos==='adv'&&scene.form===form||undefined}>
+    <Mark pos="adv" form={form}/><b>{captions.adv[form]}</b>
+  </Pick>)}
+ </div>
+}
+function Block({kind}){
+ return <div className={'th-block th-block-'+kind}>
+  {kind==='v'?<div className="th-drive">
+   <span className="th-scribble">문장을<br/>연결하는 축<Tail/></span>
+   <Pick k="3" label="V 동사" group="v" classes="th-wheel"><Cube kind="v"/><Ground/></Pick>
+   <Adverbs rim/>
+  </div>:<NounSeat kind={kind}/>}
+  {kind!=='o'&&<Plus className="th-plus"/>}
  </div>
 }
 function Branches(){
@@ -118,27 +163,15 @@ function Branches(){
    </div>
  </div>
 }
-function Block({kind}){
- const [key,aria,group]=kind==='s'?['subject','S 주어','s']:kind==='v'?['3','V 동사','v']:['object','빈칸 · O 목적어와 C 보어','o']
- return <div className={'th-block th-block-'+kind}>
-  <div className="th-box">
-    <Pick k={key} group={group} label={aria} classes="th-big"><Cube kind={kind}/></Pick>
-    {kind==='v'&&<Pick k="6" classes="th-piece th-d th-adv" group="adverb">부사</Pick>}
-    <span className="th-scribble">{kind==='v'?<>문장을<br/>연결하는 축</>:kind==='s'?<>여긴 명사만<br/>들어옴</>:<><b>O(목적어)</b><br/>C(보어)</>}<Tail/></span>
-  </div>
-  {kind!=='o'&&<Plus className="th-plus"/>}
- </div>
-}
 function Subject(){
  return <section aria-label="S 주어" className="th-column th-s" id="th-area-s">
   <div className="th-upper">
     <Head h="4"/><p>{content[4].core}</p>
-    <Orbit/><Flow className="th-flow"/>
+    <Funnel place="s"/>
   </div>
   <Block kind="s"/>
   <div className="th-lower th-mods">
     <div className="th-phoneonly"><Pick k="subject" classes="th-under"><strong>S 주어</strong>　주어는 내 안에서 꺼낸 것.</Pick></div>
-    <Flow up className="th-to-s"/><Chain/>
     <Head h="5"/><p>{content[5].core}</p>
     <Pick k="limit" classes="th-aim th-under"><Target/><span>긴 수식은 장식이 아니라 조준입니다.</span></Pick>
     <Pick k="energy" classes="th-under th-energy"><b>-ing</b> 시키는 쪽 <span>/</span> <b>p.p</b> 당하는 쪽</Pick>
@@ -179,11 +212,10 @@ function ObjectSide(){
     <div className="th-mobilearc"><ReturnArc/></div>
     <Head h="2"/>
     <p className="th-axis-text"><Pick k="subject" classes="th-under">주어는 내 안에서 꺼낸 것.</Pick> <Pick k="object" group="o" classes="th-under">목적어는 눈앞에 놓인 것.</Pick></p>
-    <Orbit right/><Flow className="th-flow"/>
+    <Funnel place="o"/>
   </div>
   <Block kind="o"/>
   <div className="th-lower th-objects">
-    <div className="th-chain-o"><Pick k="object" classes="th-under th-letter">O</Pick><Chain small/></div>
     <div className="th-c" role="group" aria-label="C 보어">
      <Pick k="complement" classes="th-under th-cname" label="C 보어 · 명사와 형용사" group="c"><b>C <span>보어</span></b></Pick>
      <Ink box="0 0 56 58"><path d="M1 30C25 30 16 8 52 8M1 30C25 30 17 50 52 50M45 3L53 8L46 14M44 44L53 50L45 56"/></Ink>
@@ -194,9 +226,7 @@ function ObjectSide(){
      <Pick k="complement" classes="th-under th-equal" group="c">S = C</Pick>
     </div>
     <Head h="6"/><p>{content[6].core}</p>
-    <div className="th-chain th-advchain">
-     <Pick k="advWord" badge classes="th-piece th-d">부사 단어</Pick><Pick k="advPhrase" badge classes="th-piece th-d">부사구</Pick><Pick k="advClause" badge group="advClause" classes="th-piece th-d">부사절</Pick>
-    </div>
+    <Adverbs/>
   </div>
  </section>
 }
@@ -208,9 +238,11 @@ function Base({print}){
   <section className="th-join">
    <div><Head h="7"/><p>{content[7].core}</p></div>
    <div className="th-joinroles"><Ink className="th-feed" box="0 0 170 16" preserveAspectRatio="none"><path d="M2 14Q12 4 23 4L168 4V14" /></Ink><ThreeWay/>
-     <Pick k="nounJoin" badge classes="th-piece th-n" label="명사절 접속사">명사절</Pick>
-     <Pick k="adjJoin" badge classes="th-piece th-a" label="형용사절 접속사">형용사절</Pick>
-     <Pick k="advJoin" badge classes="th-piece th-d" label="부사절 접속사">부사절</Pick>
+     {Object.keys(roles).map(pos=><Pick k={pos+'Join'} key={pos} classes="th-plane" label={roles[pos].name+'절 접속사'}>
+       <Ink color="var(--role)" box="0 0 100 36" preserveAspectRatio="none" w="2.2">
+        <path d="M2 34L12 2Q55 1 98 2L88 34Q47 35 2 34Z" fill="currentColor" fillOpacity=".12"/>
+       </Ink><b>{roles[pos].name}절{pos==='adj'&&<small>{relativeWords}</small>}</b>
+     </Pick>)}
    </div>
   </section>
   <section className="th-last">
@@ -240,7 +272,7 @@ function CompactNav(){
        area.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})
        if (document.activeElement?.matches(':focus-visible')) area.querySelector('h2 button').focus({preventScroll:true})
      }}><Cube kind={id}/><b>{label}</b></button>
-     {i<2&&<Plus/>}
+     {i<2?<Plus/>:<i className="th-stop" aria-hidden="true"/>}
    </div>)}
  </nav>
 }
@@ -291,8 +323,8 @@ export default function GrammarBoard({initialLevel='ms', onLevelChange, onPracti
    }
    const meta=concepts[origin]
    setFocal(null);setPin(null)
-   const next=lesson(meta?.lesson||origin)
-   const keepArea=!target&&node?.id===next.id&&[4,5].includes(next.id)
+   const next=extraLesson(origin)||lesson(meta?.lesson||origin)
+   const keepArea=!target&&node?.id===next.id&&[4,5].includes(next.id)&&['s','o'].includes(node.place)
    setReading(null)
    setNode({...next,origin,place:place??(keepArea?node?.place:meta?.slot)})
  }
@@ -302,12 +334,24 @@ export default function GrammarBoard({initialLevel='ms', onLevelChange, onPracti
    window.addEventListener('keydown',onEsc)
    return ()=>window.removeEventListener('keydown',onEsc)
  },[node,modal,pin,focal])
- const active=node?(concepts[node.origin]?.pos||reading?.pos):pin||focal?.filter
+ const scene=sceneFor(node,reading)
+ const active=node?scene?.pos:pin||focal?.filter
+ const adverbFilter=!node&&active==='adv'&&(pin==='adv'||!focal?.key)
+ const demo=useDemo()
+ const flight=place=>node?(scene.pos==='noun'&&scene.area===place?scene.form:undefined):
+   (place==='s'&&!active?demo.form:undefined)
+ const [printing,setPrinting]=useState(false)
+ useEffect(()=>{
+   const before=()=>setPrinting(true), after=()=>setPrinting(false)
+   window.addEventListener('beforeprint',before)
+   window.addEventListener('afterprint',after)
+   return ()=>{window.removeEventListener('beforeprint',before);window.removeEventListener('afterprint',after)}
+ },[])
  const links=active?[]:topicGroups[node?.key??focal?.key]??[]
- return <Board.Provider value={{node,choose,level,setLevel,preview,active,pin,toggle,links,panelId,modal}}>
+ return <Board.Provider value={{node,choose,level,setLevel,preview,active,pin,toggle,links,panelId,modal,scene,demo,flight,adverbFilter}}>
   <div ref={root} className={'th-page'+(node&&!modal?' th-docked':'')}>
-   <div className="th-paper" data-links={links.join(' ')} data-filter={active||undefined}
-     data-slot={node&&(reading?.slot==='real'?'s':reading?.slot)||undefined}
+   <div className="th-paper" data-links={links.join(' ')} data-filter={!printing&&active||undefined} data-intro={demo.intro||undefined} data-shape={scene?.form}
+     data-slot={scene?.area||undefined}
      data-head={node&&reading?.modifies||undefined}>
     <div className="th-inner">
      <Header print={showPrint} onPractice={onPractice}/>

@@ -8,14 +8,14 @@ export const LEVELS = [
 export const HURDLES = [
   {
     id: 1,
-    title: "이제 5형식 잊자. 문장은 딱 두 종류다.",
+    title: "문장은 딱 두 종류다",
     sub: "~이다 vs ~하다",
-    core: "문장을 읽는 첫 지도: A is B / A do B.",
-    body: "**A를 잡고, 가운데 동사를 보세요.**\n\n**A is B**는 A를 뒤의 설명에 잇습니다. **A do B**는 A가 하는 일을 보여줍니다.\n\n문장이 길어져도 먼저 이 중심부터 읽으면 됩니다.",
+    core: "S = C / S → O",
+    body: "**S를 잡고, 가운데 동사를 보세요.**\n\n**BE 동사**   S = C   ~이다\n**DO 동사**   S → O   ~하다\n\n문장이 길어져도 먼저 이 중심부터 읽으면 됩니다.",
     details: [
       { title: "같은 open, 다른 문장", text: "**The door is open.** 문이 어떤 상태인지 말합니다. is가 문(The door)과 열린 모습(open)을 잇습니다.\n\n**The guard opens the door.** 이번에는 경비원(The guard)이 문을 여는 일이 일어납니다. 가운데 동사는 opens이고, 그 일이 닿는 대상은 the door입니다." },
-      { title: "A와 B는 길어질 수 있습니다", text: "**The door is open.** → **The door at the end of the hall is wide open.**\n\nA는 The door에서 The door at the end of the hall로 커졌습니다. 뒤의 설명도 open에서 wide open으로 늘었습니다. 하지만 둘을 이어주는 is는 그대로 보입니다. 긴 문장을 읽을 때는 꾸미는 말에 들어가기 전에 A와 가운데 동사를 찾으세요." },
-      { title: "이 지도를 쓸 수 있는 곳", text: "BE / DO는 문장의 출발점을 잡는 학습용 지도입니다. 여기서 DO는 실제 단어 do만을 뜻하지 않고 opens 같은 일반동사를 가리킵니다. **The guard runs.**처럼 행위 뒤에 대상(B)이 없는 문장도 있습니다.\n\n또 **She knows the answer.**는 be 동사가 아니지만 뜻은 상태에 가깝습니다. 따라서 BE=모든 상태, DO=모든 동작이라는 법칙으로 외우기보다, 먼저 실제 동사를 보고 문장의 관계를 읽으세요." },
+      { title: "S와 C는 길어질 수 있습니다", text: "**The door is open.** → **The door at the end of the hall is wide open.**\n\nS는 The door에서 The door at the end of the hall로 커졌습니다. 뒤의 설명도 open에서 wide open으로 늘었습니다. 하지만 둘을 이어주는 is는 그대로 보입니다. 긴 문장을 읽을 때는 꾸미는 말에 들어가기 전에 S와 가운데 동사를 찾으세요." },
+      { title: "이 지도를 쓸 수 있는 곳", text: "BE / DO는 문장의 출발점을 잡는 학습용 지도입니다. 여기서 DO는 실제 단어 do만을 뜻하지 않고 opens 같은 일반동사를 가리킵니다. **The guard runs.**처럼 행위 뒤에 대상(O)이 없는 문장도 있습니다.\n\n또 **She knows the answer.**는 be 동사가 아니지만 뜻은 상태에 가깝습니다. 따라서 BE=모든 상태, DO=모든 동작이라는 법칙으로 외우기보다, 먼저 실제 동사를 보고 문장의 관계를 읽으세요." },
     ],
     levels: {
       ms: {
@@ -23,7 +23,7 @@ export const HURDLES = [
           { en: "The classroom is quiet.", ko: "교실은 조용하다. → BE 동사로 교실의 모습을 말한다." },
           { en: "The students clean the classroom.", ko: "학생들은 교실을 청소한다. → clean이 하는 일을 나타낸다." },
         ],
-        summary: "먼저 A와 동사를 찾으세요. is는 A를 설명에 잇고, clean은 A가 하는 일을 보여줍니다.",
+        summary: "먼저 S와 동사를 찾으세요. is는 S를 설명에 잇고, clean은 S가 하는 일을 보여줍니다.",
         quizzes: [
           { q: "다음 중 BE 동사 문장은?", opts: ["I am happy.", "I run fast.", "I like pizza."], answer: 0, exp: "am은 BE 동사. 상태를 나타낸다." },
           { q: "다음 중 DO 동사 문장은?", opts: ["They are students.", "She reads books.", "It is cold."], answer: 1, exp: "reads는 DO 동사. 행동을 나타낸다." },
@@ -40,7 +40,7 @@ export const HURDLES = [
           { en: "The proposal is clear.", ko: "그 제안은 명확하다. → BE 동사로 제안을 설명한다." },
           { en: "The committee reviews the proposal.", ko: "위원회는 그 제안을 검토한다. → reviews가 하는 일을 나타낸다." },
         ],
-        summary: "긴 문장에서도 A와 중심 동사를 먼저 찾으세요. 그 뒤의 말이 A를 설명하는지, 동사가 닿는 대상인지 살펴보세요.",
+        summary: "긴 문장에서도 S와 중심 동사를 먼저 찾으세요. 그 뒤의 말이 S를 설명하는지, 동사가 닿는 대상인지 살펴보세요.",
         quizzes: [
           { q: "밑줄 친 동사의 종류가 다른 하나는?", opts: ["The result remains uncertain.", "The data supports the hypothesis.", "She appears confident."], answer: 1, exp: "supports는 DO 동사(행동). remains, appears는 상태 동사." },
           { q: "The theory has been widely accepted. 의 핵심 동사 종류는?", opts: ["BE 동사 계열", "순수 DO 동사", "조동사만"], answer: 0, exp: "has been accepted는 BE 동사 계열(수동/상태)." },
@@ -74,7 +74,7 @@ export const HURDLES = [
           { en: "The research plan is sound.", ko: "그 연구 계획은 타당하다. → BE 동사로 계획을 평가한다." },
           { en: "The faculty evaluates the research plan.", ko: "교수진은 그 연구 계획을 평가한다. → evaluates가 하는 일을 나타낸다." },
         ],
-        summary: "학술 문장에서는 be expected to처럼 동사가 여러 단어로 이루어질 수도 있습니다. A와 동사구 전체를 먼저 찾고 관계를 읽으세요.",
+        summary: "학술 문장에서는 be expected to처럼 동사가 여러 단어로 이루어질 수도 있습니다. S와 동사구 전체를 먼저 찾고 관계를 읽으세요.",
         quizzes: [
           { q: "다음 문장에서 핵심 동사의 종류는? Admission decisions are based on holistic review.", opts: ["BE 동사(상태)", "DO 동사(행동)", "둘 다 아님"], answer: 0, exp: "are based on = BE 동사 + 과거분사(상태)." },
           { q: "The university requires all applicants to submit transcripts. 의 동사는?", opts: ["BE 동사", "DO 동사", "조동사"], answer: 1, exp: "requires는 행동을 나타내는 DO 동사." },
@@ -90,7 +90,7 @@ export const HURDLES = [
   },
   {
     id: 2,
-    title: "문장의 축",
+    title: "주어와 목적어는 문장의 축",
     sub: "JECT — 공간에 던져진 것",
     core: "주어는 내 안에서 꺼낸 것. 목적어는 눈앞에 놓인 것.",
     body: "SUBJECT의 SUB는 '아래에서'입니다. 내 마음속에서 끌어올려 던진 것이 주어입니다. OBJECT의 OB는 '바로 앞에'입니다. 눈앞에 뚜렷하게 놓인 것이 목적어입니다. JECT는 공간에 던져진 모든 것이며, 단어→구→절로 무한 확장됩니다.\n\n**[주어] + 동사 + [목적어]**\n\n'제 문장은 주어가 이렇게 짧지 않던데요? 주어 자리에 훨씬 긴 게 들어가 있던데요?'라고 생각하실 수 있습니다. **맞습니다.**\n\n주어와 목적어 자리에는 단어 하나만 오는 게 아니라, ==구나 절처럼 훨씬 큰 덩어리==도 통째로 들어갈 수 있습니다. 자리는 그대로인데, 그 자리를 채우는 내용물이 커지는 것뿐입니다.\n\n예를 들어 '정부가 정책을 시행한다'(The government implements a policy.)라는 기본 문장에 수식어가 붙으면 이렇게 됩니다: '국민 지지율 60%의 정부가 많은 전문가들이 우려하는 정책을 시행한다.' (A government with 60% public approval implements a policy that many experts are concerned about.) 주어(정부) 자리에는 {{형용사구}}('{{국민 지지율 60%의}}' / 'with 60% public approval')가, 목적어(정책) 자리에는 ((형용사절))('((많은 전문가들이 우려하는))' / 'that many experts are concerned about')이 들어와 문장이 길어진 것입니다.",
@@ -179,7 +179,7 @@ export const HURDLES = [
   },
   {
     id: 3,
-    title: "동사는 문장의 엔진이다",
+    title: "동사가 문장의 엔진이다",
     sub: "동사를 잡으면 문장이 보인다",
     core: "엔진 없는 차는 고철이다. 동사 없는 문장은 존재하지 않는다.",
     body: "긴 영어 문장을 만났을 때 어디서부터 읽어야 할지 모르겠다면 동사를 먼저 찾으십시오. BE 동사는 등호(=)입니다. 주어와 뒤의 말을 같다고 연결합니다. DO 동사는 화살표(→)입니다. 주어의 에너지가 목적어를 향해 쏘아집니다.\n\n동사 = **A = B (등호)** 또는 **A → B (화살표)**\n\n'문장이 길어서 동사가 어디 있는지 모르겠다고요? 심지어 동사처럼 생긴 단어가 여러 개 보인다고요?'라고 생각하실 수 있습니다. **당연합니다.**\n\n문장이 아무리 길어져도 ==진짜 동사(엔진)는 딱 하나==입니다. 나머지 동사처럼 보이는 것들은 전부 수식어(분사, 관계사절 등)일 뿐입니다. 수식어를 걷어내면 진짜 엔진 하나만 남습니다.\n\n예를 들어 '정책이 효과가 있다'(The policy works.)라는 기본 문장에 수식어가 붙으면 이렇게 됩니다: '여러 전문가들이 결함이 있다고 지적한 정책이, 예상과는 달리, 효과가 있다.' (The policy, which several experts have pointed out as flawed, works effectively, contrary to expectations.) '여러 전문가들이 결함이 있다고 지적한'(which several experts have pointed out as flawed)은 정책을 꾸미는 ((수식어))(형용사절)일 뿐, ==진짜 엔진(동사)==은 '효과가 있다'(works) 하나뿐입니다.",
@@ -269,7 +269,7 @@ export const HURDLES = [
   {
     id: 4,
     title: "명사는 단어가 아니다",
-    sub: "단어→구→절, 땅에서 우주까지",
+    sub: "단어(점) → 구(선) → 절(면)",
     core: "명사는 커질수록 좁아진다. 형태는 확장, 의미는 한정.",
     body: "명사는 무한히 확장됩니다. 단어(점) → 구(선) → 절(면). 점 하나가 선으로 늘어나고, 선이 다시 면으로 펼쳐지듯, 명사도 단어에서 구로, 구에서 절로 차원을 넓혀갑니다. 긴 영어 문장이 무서운 이유는 명사가 이렇게 점 → 선 → 면으로 덩어리져 움직이기 때문입니다. 그런데 여기서 관점을 하나 뒤집어야 합니다. 명사에 긴 덩어리가 붙는 이유는 꾸미기 위해서가 아닙니다. 콕 집어 말하기 위해서입니다. a pencil에 red가 붙으면 '그냥 연필'이 '빨간 연필'로 좁아집니다. 형태는 커지고, 의미는 좁아집니다. 영문법이 말하는 '한정(제한/수식)'이 바로 이것입니다. 점이 선이 되고 선이 면이 될수록 차지하는 면적(형태)은 넓어지지만, 그것이 가리키는 대상은 오히려 하나의 점처럼 정확해집니다. 그래서 긴 수식은 장식이 아니라 조준입니다. 명사는 문장 안에서 세 자리에만 앉습니다: 주어 자리, 목적어 자리, 보어 자리.",
     levels: {

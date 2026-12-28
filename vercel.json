@@ -1,5 +1,7 @@
 {
   "rewrites": [
-    { "source": "/hurdles/:id", "destination": "/index.html" }
+    { "source": "/hurdles/1", "destination": "/lessons/1.html" },
+    { "source": "/hurdles/2", "destination": "/lessons/2.html" },
+    { "source": "/hurdles/3", "destination": "/lessons/3.html" }
   ]
 }
