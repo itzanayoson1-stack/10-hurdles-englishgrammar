@@ -12,10 +12,16 @@ import BlogYoutubeSection from './components/BlogYoutubeSection'
 import { hurdleIdFromPath, hurdlePath } from './utils/hurdleRoute'
 import styles from './App.module.css'
 
+// Allow the same distribution to run from a single, offline HTML file.
+const offline = window.location.protocol === 'file:'
+const routePath = () => offline ? window.location.hash.slice(1) : window.location.pathname
+const address = path => offline ? (path === '/' ? '#map' : path === '/#practice' ? '#practice' : '#' + path) : path
+const homeTitle = '영문법 한 장 지도 · 10 hurdles. | UK TIGER'
+
 export default function App() {
   const [mapLevel, setMapLevel] = useState(null)
   const [practice, setPractice] = useState(() => window.location.hash === '#practice')
-  const [routeId, setRouteId] = useState(() => hurdleIdFromPath(window.location.pathname))
+  const [routeId, setRouteId] = useState(() => hurdleIdFromPath(routePath()))
   const [selection, setSelection] = useState(null)
   const selectedId = selection?.id ?? null
 
@@ -27,7 +33,7 @@ export default function App() {
 
   useEffect(() => {
     const syncRoute = () => {
-      setRouteId(hurdleIdFromPath(window.location.pathname))
+      setRouteId(hurdleIdFromPath(routePath()))
       setPractice(window.location.hash === '#practice')
     }
     window.addEventListener('popstate', syncRoute)
@@ -46,7 +52,7 @@ export default function App() {
     const hurdle = HURDLES.find(h => h.id === routeId && isPublished(h.id))
     if (!level) return
     if (!hurdle || !isUnlocked(routeId)) {
-      window.history.replaceState(null, '', '/#practice')
+      window.history.replaceState(null, '', address('/#practice'))
       setPractice(true)
       setRouteId(null)
       return
@@ -55,6 +61,9 @@ export default function App() {
   }, [routeId, level])
 
   useEffect(() => {
+    const title = HURDLES.find(h => h.id === routeId && isPublished(h.id))?.title
+    document.title = title ? title + ' · 10 hurdles. | UK TIGER' : practice ? '허들 연습 · 10 hurdles. | UK TIGER' : homeTitle
+    document.querySelector('link[rel=canonical]')?.setAttribute('href', 'https://tenhurdles.com' + (title ? hurdlePath(routeId) : '/'))
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [routeId, practice])
 
@@ -67,12 +76,17 @@ export default function App() {
     return <GrammarBoard
       initialLevel={mapLevel ?? level}
       onLevelChange={setMapLevel}
-      onPractice={() => navigate(null)}
+      onPractice={chosen => {
+        if (chosen !== level) setLevel(chosen)
+        setMapLevel(null)
+        navigate(null)
+      }}
     />
   }
 
   function openMap() {
-    window.history.pushState(null, '', '/')
+    setMapLevel(null)
+    window.history.pushState(null, '', address('/'))
     setPractice(false)
     setRouteId(null)
   }
@@ -90,7 +104,7 @@ export default function App() {
 
   function navigate(id) {
     const path = id === null ? '/#practice' : hurdlePath(id)
-    if (window.location.pathname + window.location.hash !== path) window.history.pushState(null, '', path)
+    if (window.location.pathname + window.location.hash !== path) window.history.pushState(null, '', address(path))
     setPractice(id === null)
     setRouteId(id)
   }
@@ -143,7 +157,6 @@ export default function App() {
 
       {routeId === null ? <>
         <Hero totalCleared={totalCleared} totalAvailable={PUBLISHED_HURDLE_IDS.length} onStart={handleStart} />
-        <BlogYoutubeSection />
         <HurdleMap
           hurdles={HURDLES}
           selectedId={selectedId}
@@ -158,6 +171,7 @@ export default function App() {
             <button onClick={() => handleSelect(PUBLISHED_HURDLE_IDS[0])}>허들 01 복습하기</button>
           </section>
         )}
+        <BlogYoutubeSection />
       </> : selectedHurdle && <main>
         <nav className={styles.navigation} aria-label="허들 이동">
           <button onClick={() => navigate(null)}>← 전체 허들로</button>

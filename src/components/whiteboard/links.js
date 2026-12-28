@@ -3,6 +3,7 @@
 export const articleLinks = {
   1:'', 2:'', 3:'', 4:'', 5:'', 6:'', 7:'', 8:'', 9:'', 10:'',
   subject:'', object:'', be:'', action:'', complement:'', word:'', phrase:'',
+  infinitive:'', gerund:'', thatPair:'',
   nounS:'', nounO:'', nounPair:'', adjPair:'', limit:'', participle:'', adjPhrase:'', adjClause:'',
   energy:'', advWord:'', advPhrase:'', advClause:'', nounJoin:'', adjJoin:'',
   advJoin:'', perfect:'', passive:'', progressive:''
@@ -28,4 +29,8 @@ export function articleFor(id, topic, urls = articleLinks) {
     } catch { /* Invalid or incomplete URLs remain hidden. */ }
   }
   return ''
+}
+
+export const videoLinks = {
+  participle: 'https://youtu.be/lznfyQZkqHg'
 }

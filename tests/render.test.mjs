@@ -38,7 +38,7 @@ test('hurdle one shows a short explanation with the full lesson in a dialog', as
       hurdle: { ...h, examples: h.levels.ms.examples, summary: h.levels.ms.summary, quizzes: h.levels.ms.quizzes },
       isCleared: false, quizAnswers: {}, onAnswer: () => {}, onClear: () => {},
     }))
-    assert.ok(html.includes('A를 잡고, 가운데 동사를 보세요'))
+    assert.ok(html.includes('S를 잡고, 가운데 동사를 보세요'))
     assert.ok(html.includes('설명 전체 보기'))
     assert.ok(html.includes('aria-labelledby="hurdle-one-theory-title"'))
     assert.ok(html.includes('The door at the end of the hall'))

@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react'
 import styles from './VerbEngine.module.css'
 
-// HURDLE 03 — 동사는 문장의 엔진이다
+// HURDLE 03 — 동사가 문장의 엔진이다
 // 예문: The pitcher, who had struggled with an injury all season,
 //       finally threw a perfect strike that silenced the crowd.
 // 가짜 엔진(수식어 속 동사) 2개: had struggled / silenced
@@ -31,7 +31,7 @@ export default function VerbEngine() {
   return (
     <div className={styles.wrap}>
       <div className={styles.headRow}>
-        <div className={styles.sectionLabel}>동사는 문장의 엔진이다 — 진짜 엔진 찾기</div>
+        <div className={styles.sectionLabel}>동사가 문장의 엔진이다 — 진짜 엔진 찾기</div>
       </div>
 
       <div className={`${styles.sentenceBox} ${styles['ph' + phase]}`}>
